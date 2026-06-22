@@ -1,0 +1,2031 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hum That Song! - Host App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --optum-orange: #FF612B;
+      --optum-dark-orange: #D74120;
+      --optum-sunset-orange: #F9A667;
+      --optum-dawn-orange: #FFD1AB;
+      --optum-sky-blue: #D9F6FA;
+      --optum-warm-white: #FAF8F2;
+      --optum-horizon: #EDE8E0;
+      --optum-warm-gray: #3D3C38;
+      --optum-link: #0C55B8;
+      --success-green: #1B8E3F;
+      --muted-red: #B33A3A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #FFFFFF;
+      color: var(--optum-warm-gray);
+    }
+
+    #app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 1rem 1.25rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 0.5rem;
+      font-weight: 600;
+      color: var(--optum-warm-gray);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin: 0.2rem 0 0.4rem;
+      line-height: 1.4;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: none;
+      border: none;
+    }
+
+    .card-header {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      column-gap: 0.5rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .card-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: var(--optum-dawn-orange);
+      color: var(--optum-warm-gray);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.2rem;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--optum-horizon);
+      font-size: 0.95rem;
+      outline: none;
+      background-color: #FFFFFF;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--optum-orange);
+      box-shadow: 0 0 0 2px rgba(255,97,43,0.15);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .input-row > div {
+      flex: 1;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .play-controls {
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .play-right-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: var(--optum-horizon);
+      color: var(--optum-warm-gray);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    button.primary {
+      background-color: var(--optum-orange);
+      color: #FFFFFF;
+    }
+
+    button.secondary {
+      background-color: var(--optum-sky-blue);
+      color: var(--optum-warm-gray);
+    }
+
+    button.ghost {
+      background-color: transparent;
+      border: 1px solid var(--optum-horizon);
+    }
+
+    button.success {
+      background-color: var(--success-green);
+      color: #FFFFFF;
+    }
+
+    button.pass {
+      background-color: var(--muted-red);
+      color: #FFFFFF;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .helper-text {
+      font-size: 0.78rem;
+      color: #666;
+      margin-top: 0.25rem;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .group-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 0.7rem 0.85rem;
+      border-radius: 999px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--optum-horizon);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .group-btn-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .group-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .group-score {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+
+    .group-status-pill {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--optum-horizon);
+      color: var(--optum-warm-gray);
+      white-space: nowrap;
+    }
+
+    .timer {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+    }
+
+    .song-display {
+      margin-top: 0.75rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 12px;
+      background-color: var(--optum-warm-white);
+    }
+
+    .song-difficulty {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      margin-bottom: 0.2rem;
+    }
+
+        button.paused {
+      background-color: #FFFFFF;
+      color: var(--optum-warm-gray);
+      border: 1px solid #ccc;
+    }
+
+    .song-title {
+      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    .song-title .song-name,
+    .result-song-title .song-name {
+      display: block;
+      font-weight: 700;
+    }
+
+    .song-title .song-artist,
+    .result-song-title .song-artist {
+      display: block;
+      margin-top: 0.12rem;
+      font-size: 0.55em;
+      font-style: italic;
+      font-weight: 500;
+      opacity: 0.76;
+    }
+
+    .result-song-title .song-artist {
+      font-size: 0.92em;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--optum-sky-blue);
+      color: var(--optum-warm-gray);
+    }
+
+    .footer-note {
+      font-size: 0.75rem;
+      text-align: center;
+      margin-top: auto;
+      opacity: 0.7;
+    }
+
+    .alert {
+      font-size: 0.8rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 10px;
+      background-color: var(--optum-dawn-orange);
+      margin-top: 0.4rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--optum-horizon);
+      white-space: nowrap;
+    }
+
+    .results-list {
+      margin-top: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 0.4rem 0.6rem;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--optum-horizon);
+    }
+
+    .result-rank {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .result-song-section {
+      margin-top: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.78rem;
+    }
+
+    .result-song-heading {
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .result-song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.32rem 0.45rem;
+      border-radius: 8px;
+      border: 1px solid var(--optum-horizon);
+      background-color: var(--optum-warm-white);
+    }
+
+    .result-song-title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .result-song-action {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .result-song-action.remove {
+      background-color: #FCE1DC;
+      color: var(--muted-red);
+    }
+
+    .result-song-action.add {
+      background-color: #DFF6DD;
+      color: var(--success-green);
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--optum-horizon);
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0,0,0,0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      max-width: 360px;
+      width: 100%;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 1rem 1.1rem 1rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      border: 1px solid var(--optum-horizon);
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      margin-top: 0.15rem;
+    }
+
+    @media (min-width: 520px) {
+      #app {
+        max-width: 520px;
+      }
+    }
+  
+    #back-to-groups-btn {
+      margin-top: 200px;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- SETUP SCREEN -->
+    <section id="screen-setup" class="screen active" aria-label="Setup">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Hum That Song!</h1>
+            <p>Host-only controller for your team humming game.</p>
+          </div>
+          <span class="pill">Setup</span>
+        </div>
+
+        <div>
+          <label for="group-count">Number of groups</label>
+          <input type="number" id="group-count" min="1" max="16" value="4" />
+          <p class="helper-text">Each group will get its own song set per difficulty.</p>
+        </div>
+
+        <div class="input-row" style="margin-top:0.6rem;">
+          <div>
+            <label for="timer-mins">Timer minutes</label>
+            <input type="number" id="timer-mins" min="0" max="59" value="3" />
+          </div>
+          <div>
+            <label for="timer-secs">Timer seconds</label>
+            <input type="number" id="timer-secs" min="0" max="59" value="0" />
+          </div>
+        </div>
+
+        <div class="alert" id="song-status">
+          Loading song list&hellip;
+        </div>
+
+        <div class="btn-row">
+          <button id="start-game-btn" class="primary" disabled>Start game</button>
+          <button id="retry-load-btn" class="ghost" type="button" style="display:none;">Reload songs</button>
+          <button id="view-instructions-btn" class="ghost" type="button">Instructions</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- GROUPS SCREEN -->
+    <section id="screen-groups" class="screen" aria-label="Groups">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Groups & Scores</h1>
+            <p id="group-header-timer" style="font-size:0.85rem;"></p>
+          </div>
+          <span class="pill">Round</span>
+        </div>
+
+        <div id="group-list" class="group-list" aria-live="polite"></div>
+
+        <div class="btn-row">
+          <button id="tiebreak-btn" class="secondary" type="button">Tie-breaker</button>
+          <button id="reset-btn" class="ghost" type="button">Reset</button>
+          <button id="view-instructions-groups-btn" class="ghost" type="button">Instructions</button>
+          <button id="end-btn" class="primary" type="button">End game</button>
+        </div>
+      </div>
+
+      <p class="footer-note">Tap a group to start their humming round.</p>
+    </section>
+
+    <!-- PLAY SCREEN -->
+    <section id="screen-play" class="screen" aria-label="Play">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-top">
+            <h1 id="play-group-name">Group</h1>
+            <div id="round-timer" class="timer">00:00</div>
+          </div>
+          <p class="card-subtitle">Hum the song. Teammates guess for 1 point.</p>
+        </div>
+
+        <div class="chip-row">
+          <span id="play-score-chip" class="chip">Score: 0</span>
+        </div>
+
+        <div id="song-display" class="song-display" aria-live="polite">
+          <div class="song-difficulty" id="song-difficulty-label">Ready?</div>
+          <div class="song-title" id="song-title-label">Tap &ldquo;Start song&rdquo; when the representative is ready.</div>
+        </div>
+
+        <div class="btn-row play-controls">
+          <button id="start-song-btn" class="primary" type="button">▶ Start</button>
+          <div class="play-right-buttons">
+            <button id="success-btn" class="success" type="button" disabled>Success</button>
+            <button id="pass-btn" class="pass" type="button" disabled>Pass</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="back-to-groups-btn" class="ghost" type="button">Back to groups</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TIEBREAKER SCREEN -->
+    <section id="screen-tiebreak" class="screen" aria-label="Tie-breaker">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Tie-breaker setup</h1>
+            <p>Select the groups that are tied.</p>
+          </div>
+          <span class="pill">Tie-break</span>
+        </div>
+
+        <div id="tiebreak-checkboxes" class="checkbox-list"></div>
+
+        <p class="helper-text">
+          Only selected groups will remain. They get a fresh batch of songs that have not been used before.
+        </p>
+
+        <div class="btn-row">
+          <button id="apply-tiebreak-btn" class="primary" type="button">Apply tie-breaker</button>
+          <button id="cancel-tiebreak-btn" class="ghost" type="button">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="screen-results" class="screen" aria-label="Results">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Final results</h1>
+            <p id="results-summary">Ranking by score.</p>
+          </div>
+          <span class="pill">Results</span>
+        </div>
+
+        <div id="results-list" class="results-list"></div>
+
+        <div class="btn-row">
+          <button id="results-back-btn" class="ghost" type="button">Back to groups</button>
+          <button id="results-reset-btn" class="primary" type="button">New game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <section id="screen-instructions" class="screen" aria-label="Instructions">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Instructions</h1>
+          </div>
+          <span class="pill">How to Play</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.9rem; line-height:1.45;">
+          <h2 style="font-size:1rem; margin:0;">Instructions for the host</h2>
+          <ol style="padding-left:1.2rem; margin:0;">
+            <li>Group the participants into small teams (for example, 3–6 groups) and have each group sit together.</li>
+            <li>Before explaining the name of the game and mechanics, ask each group to select two representatives who will take turns humming the songs for their team.</li>
+            <li>When they’ve already selected, reveal the name of the game: <strong>Hum That Song!</strong> Explain that the goal is to guess as many songs as their representatives can hum within the time limit.</li>
+            <li>On the host app’s <strong>Setup</strong> screen, enter the number of groups and the round timer. Once songs are loaded and the <strong>Start game</strong> button is enabled, click it to generate the groups and their song sets.</li>
+            <li>Explain that the game is played one group at a time. On the <strong>Groups &amp; Scores</strong> screen, tap a group to start their humming round.</li>
+            <li>On the <strong>Play</strong> screen, show the screen only to the humming representative. When they are ready, tap <strong>Start</strong> to start the timer and reveal the first song. Quietly show or tell the song title to the hummer so only they can see it.</li>
+            <li>The representative hums the melody (no lyrics, no spelling, and no obvious gestures if you want stricter rules). The rest of the group guesses the title. When they get it right, tap <strong>Success</strong> to award 1 point and move to the next song. If they want to skip, tap <strong>Pass</strong> to move to the next song without scoring.</li>
+            <li>Keep going until the timer runs out or you decide to stop the round. When time is up, use the <strong>Back to groups</strong> button to return to the <strong>Groups &amp; Scores</strong> screen, then move on to the next group.</li>
+            <li>After all groups have finished their round, tap <strong>End game</strong> to open the <strong>Final results</strong> screen and announce the winner based on the scores and tie-break rules.</li>
+            <li>If you want an extra live tie-breaker round, tap <strong>Tie-breaker</strong> on the <strong>Groups &amp; Scores</strong> screen, select the tied groups, and run an additional short round with a fresh batch of songs.</li>
+          </ol>
+
+          <h2 style="font-size:1rem; margin:0; margin-top:1rem;">Instructions for the participants</h2>
+          <ol style="padding-left:1.2rem; margin:0;">
+            <li>Each group will choose two representatives without yet knowing what they will do.</li>
+            <li>Now that your representatives are ready, we can reveal the game: <strong>Hum That Song!</strong> They will hum songs, and the rest of you will try to guess the titles.</li>
+            <li>When it’s your group’s turn, only your humming representative will see the song title on the screen.</li>
+            <li>The hummer will hum the melody without singing lyrics, spelling words, or giving obvious gestures.</li>
+            <li>The rest of the group will guess the song title out loud; you get 1 point for every correct title.</li>
+            <li>If you are stuck, your group can say “pass” and the hummer will move on to the next song.</li>
+            <li>Keep guessing until the timer runs out. At the end, the group with the highest score (and fastest time in case of a tie) wins.</li>
+          </ol>
+        </div>
+
+        <div class="btn-row" style="margin-top:1.2rem;">
+          <button id="instructions-back-btn" class="primary" type="button">Got it!</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL: TIME UP -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h2 id="modal-title">Time&apos;s up!</h2>
+      <p>The round is over. Head back to the group list to pick the next team.</p>
+      <div class="btn-row">
+        <button id="modal-ok-btn" class="primary" type="button">Back to groups</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded fallback song data -->
+  <script id="song-data" type="application/json">
+    {
+      "easy": [
+        "Anak by Freddie Aguilar",
+        "Ang Huling El Bimbo by Eraserheads",
+        "Pare Ko by Eraserheads",
+        "Harana by Parokya ni Edgar",
+        "Narda by Kamikazee",
+        "With A Smile by Eraserheads",
+        "Alapaap by Eraserheads",
+        "Ligaya by Eraserheads",
+        "Magasin by Eraserheads",
+        "Huling Sayaw by Kamikazee ft. Kyla",
+        "Torete by Moonstar88",
+        "Migraine by Moonstar88",
+        "Jeepney by Sponge Cola",
+        "Buwan by Juan Karlos",
+        "Mundo by IV of Spades",
+        "Tadhana by Up Dharma Down",
+        "Kathang Isip by Ben&Ben",
+        "Maybe The Night by Ben&Ben",
+        "Pasilyo by Sunkissed Lola",
+        "Uhaw by Dilaw",
+        "Pano by Zack Tabudlo",
+        "Binibini by Zack Tabudlo",
+        "Ikaw Lang by Nobita",
+        "Jopay by Mayonnaise",
+        "Beer by The Itchyworms",
+        "Akin Ka Na Lang by Morissette",
+        "Tala by Sarah Geronimo",
+        "Pantropiko by BINI",
+        "Salamin, Salamin by BINI",
+        "Raining in Manila by Lola Amour",
+        "Noypi by Bamboo",
+        "Tatsulok by Bamboo",
+        "Kisapmata by Rivermaya",
+        "Himala by Rivermaya",
+        "214 by Rivermaya",
+        "You'll Be Safe Here by Rivermaya",
+        "Rainbow by South Border",
+        "Forevermore by Side A",
+        "Kahit Maputi Na Ang Buhok Ko by Rey Valera",
+        "Tuwing Umuulan at Kapiling Ka by Basil Valdez",
+        "Sana Maulit Muli by Gary Valenciano",
+        "Christmas in Our Hearts by Jose Mari Chan",
+        "Panalangin by Apo Hiking Society",
+        "Ewan by Apo Hiking Society",
+        "Awitin Mo at Isasayaw Ko by VST & Company",
+        "Manila by Hotdog",
+        "Bongga Ka 'Day by Hotdog",
+        "Kapag Tumibok Ang Puso by Donna Cruz",
+        "Spaghetti Song by SexBomb Girls",
+        "Luha by Aegis",
+        "Halik by Aegis",
+        "Basang Basa sa Ulan by Aegis",
+        "Sayang Na Sayang by Aegis",
+        "Bakit Ngayon Ka Lang by Ogie Alcasid",
+        "Before I Let You Go by Freestyle",
+        "So Slow by Freestyle",
+        "The Day You Said Goodnight by Hale",
+        "Kung Wala Ka by Hale",
+        "Magbalik by Callalily",
+        "Hawak Kamay by Yeng Constantino",
+        "Ikaw by Yeng Constantino",
+        "Chinito by Yeng Constantino",
+        "Buko by Jireh Lim",
+        "Huwag Na Huwag Mong Sasabihin by Kitchie Nadal",
+        "Same Ground by Kitchie Nadal",
+        "Sundo by Imago",
+        "Oo by Up Dharma Down",
+        "Gayuma by Abra ft. Thyro and Jeriko Aguilar",
+        "Hayaan Mo Sila by Ex Battalion",
+        "Gento by SB19"
+      ],
+      "medium": [
+        "Hanggang Kailan (Umuwi Ka Na Baby) by Orange & Lemons",
+        "Yakap Sa Dilim by Apo Hiking Society",
+        "When I Met You by Apo Hiking Society",
+        "Batang-Bata Ka Pa by Apo Hiking Society",
+        "Blue Jeans by Apo Hiking Society",
+        "Doo Bidoo by Apo Hiking Society",
+        "Pumapatak Ang Ulan by Apo Hiking Society",
+        "Lumang Tugtugin by Apo Hiking Society",
+        "Beep Beep by Juan dela Cruz Band",
+        "Tayo'y Mga Pinoy by Heber Bartolome",
+        "Kanlungan by Noel Cabangon",
+        "Masdan Mo Ang Kapaligiran by Asin",
+        "Bayan Ko by Freddie Aguilar",
+        "Handog by Florante",
+        "Nosi Balasi by Sampaguita",
+        "Be My Lady by Martin Nievera",
+        "Ikaw Ang Lahat Sa Akin by Martin Nievera",
+        "Maging Sino Ka Man by Rey Valera",
+        "Ikaw Lamang by Zsa Zsa Padilla",
+        "Till My Heartaches End by Ella May Saison",
+        "Don't Know What to Say by Ric Segreto",
+        "Closer You and I by Gino Padilla",
+        "May Minamahal by Hajji Alejandro",
+        "Di Bale Na Lang by Gary Valenciano",
+        "Araw Gabi by Regine Velasquez",
+        "Dadalhin by Regine Velasquez",
+        "Pangarap Ko Ang Ibigin Ka by Regine Velasquez",
+        "Kailangan Kita by Gary Valenciano",
+        "Pangako by Regine Velasquez",
+        "Sa Kanya by Ogie Alcasid",
+        "Kailan by Smokey Mountain",
+        "Bakit Pa by Jessa Zaragoza",
+        "Wala Na Bang Pag-ibig by Jaya",
+        "Kahit Kailan by South Border",
+        "Habang May Buhay by AfterImage",
+        "Get Me by MYMP",
+        "Torpe by Barbie's Cradle",
+        "Tabing Ilog by Barbie's Cradle",
+        "Set You Free by MYMP",
+        "A Little Bit by MYMP",
+        "Nobela by Join The Club",
+        "Cool Off by Session Road",
+        "Balisong by Rivermaya",
+        "Elesi by Rivermaya",
+        "Umaaraw Umuulan by Rivermaya",
+        "Awit ng Kabataan by Rivermaya",
+        "Hinahanap-hanap Kita by Rivermaya",
+        "Ulan by Rivermaya",
+        "Prinsesa by Teeth",
+        "Your Song by Parokya ni Edgar",
+        "Buloy by Parokya ni Edgar",
+        "Bagsakan by Parokya ni Edgar ft. Francis M and Gloc-9",
+        "Gitara by Parokya ni Edgar",
+        "Your Universe by Rico Blanco",
+        "Antukin by Rico Blanco",
+        "Ikaw Lamang by Silent Sanctuary",
+        "Kundiman by Silent Sanctuary",
+        "Pasubali by Sponge Cola",
+        "Martyr Nyebera by Kamikazee",
+        "Sandalan by 6cyclemind",
+        "Upside Down by 6cyclemind",
+        "Bitiw by Sponge Cola",
+        "Gemini by Sponge Cola",
+        "Mata by Mojofly",
+        "Tensionado by Soapdish",
+        "Hari Ng Sablay by Sugarfree",
+        "Jeepney Love Story by Yeng Constantino",
+        "Makita Kang Muli by Sugarfree",
+        "Prom by Sugarfree",
+        "Minsan by Eraserheads"
+      ],
+      "hard": [
+        "Kaleidoscope World by Francis M",
+        "Mga Kababayan Ko by Francis M",
+        "Ordertaker by Parokya ni Edgar",
+        "Chiksilog by Kamikazee",
+        "Sige by 6cyclemind",
+        "The Yes Yes Show by Parokya ni Edgar, Gloc-9 and Francis M",
+        "Lando by Gloc-9 ft. Francis M",
+        "Silvertoes by Parokya ni Edgar",
+        "Picha Pie by Parokya ni Edgar",
+        "Mr. Suave by Parokya ni Edgar",
+        "This Guy's In Love With You Pare by Parokya ni Edgar",
+        "Para Sa'Yo by Parokya ni Edgar",
+        "Wag Mo Na Sana by Parokya ni Edgar",
+        "Pusong Bato by Jovit Baldivino",
+        "Stupid Love by Salbakuta",
+        "Chinelas by Yano",
+        "Halaga by Parokya ni Edgar",
+        "Inuman Na by Parokya ni Edgar",
+        "Alumni Homecoming by Parokya ni Edgar",
+        "Laklak by Teeth",
+        "Lakambini by Ebe Dancel",
+        "Burnout by Sugarfree",
+        "Mariposa by Sugarfree",
+        "Telepono by Sugarfree",
+        "Senti by Yano",
+        "Banal Na Aso, Santong Kabayo by Yano",
+        "Kwarto by Sugarfree",
+        "Unang Araw by Sugarfree",
+        "Dear Kuya by Sugarfree",
+        "Huling Gabi by Hale",
+        "Blue Sky by Hale",
+        "Broken Sonnet by Hale",
+        "Shooting Star by Teeth",
+        "Muli by Bamboo",
+        "Truth by Bamboo",
+        "Hallelujah by Bamboo",
+        "Probinsyana by Bamboo",
+        "Sugod by Sandwich",
+        "Betamax by Sandwich",
+        "DVDX by Sandwich",
+        "Selos by Sandwich",
+        "Manila Girl by Put3ska",
+        "Fire by Kitchie Nadal",
+        "High End by Tanya Markova",
+        "Disney by Tanya Markova",
+        "Jacuzzi by Tanya Markova",
+        "Pagsamo by Arthur Nery",
+        "Isa Lang by Arthur Nery",
+        "Paraluman by Adie",
+        "Higa by Arthur Nery",
+        "Paubaya by Moira Dela Torre",
+        "Tagpuan by Moira Dela Torre",
+        "Malaya by Moira Dela Torre",
+        "Titibo-Tibo by Moira Dela Torre",
+        "Mahika by Adie and Janine Berdin",
+        "MAPA by SB19",
+        "Go Up by SB19",
+        "Bazinga by SB19",
+        "Karera by BINI",
+        "Lagi by BINI"
+      ]
+    }
+  </script>
+
+  <script>
+    // --------- GLOBAL STATE ---------
+    let songData = { easy: [], medium: [], hard: [] };
+    let songsLoaded = false;
+
+    const gameState = {
+      started: false,
+      baseTimerSeconds: 60,
+      groups: [], // {id, name, score, hasPlayed, songs:{easy:[],medium:[],hard:[]}, indices:{..}, currentDifficulty, hardPasses}
+      currentGroupId: null,
+      timer: {
+        remaining: 0,
+        intervalId: null
+      },
+      usedGlobal: {
+        easy: new Set(),
+        medium: new Set(),
+        hard: new Set()
+      }
+    };
+
+
+    const STORAGE_KEY = "humThatSongState_v1";
+
+    // --------- DOM HELPERS ---------
+    const screens = {
+      setup: document.getElementById("screen-setup"),
+      groups: document.getElementById("screen-groups"),
+      play: document.getElementById("screen-play"),
+      tiebreak: document.getElementById("screen-tiebreak"),
+      results: document.getElementById("screen-results"),
+      instructions: document.getElementById("screen-instructions")
+    };
+
+    let lastInstructionsSource = "setup";
+
+
+    function getCurrentScreenName() {
+      for (const [key, el] of Object.entries(screens)) {
+        if (el.classList.contains("active")) return key;
+      }
+      return "setup";
+    }
+
+    function saveState() {
+      try {
+        const stateToSave = {
+          version: 1,
+          baseTimerSeconds: gameState.baseTimerSeconds,
+          groups: gameState.groups,
+          currentGroupId: gameState.currentGroupId,
+          timerRemaining: gameState.timer.remaining,
+          usedGlobal: {
+            easy: Array.from(gameState.usedGlobal.easy),
+            medium: Array.from(gameState.usedGlobal.medium),
+            hard: Array.from(gameState.usedGlobal.hard)
+          },
+          screen: getCurrentScreenName()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.warn("Could not save state", e);
+      }
+    }
+
+    function restoreStateIfAny() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !Array.isArray(saved.groups) || saved.groups.length === 0) return;
+
+        gameState.baseTimerSeconds = saved.baseTimerSeconds || gameState.baseTimerSeconds;
+        gameState.groups = saved.groups;
+        gameState.currentGroupId = saved.currentGroupId || null;
+        gameState.timer.remaining = saved.timerRemaining || gameState.baseTimerSeconds;
+        gameState.started = true;
+
+        gameState.usedGlobal.easy = new Set((saved.usedGlobal && saved.usedGlobal.easy) || []);
+        gameState.usedGlobal.medium = new Set((saved.usedGlobal && saved.usedGlobal.medium) || []);
+        gameState.usedGlobal.hard = new Set((saved.usedGlobal && saved.usedGlobal.hard) || []);
+
+        const headerTimer = document.getElementById("group-header-timer");
+        headerTimer.textContent = `Round timer: ${formatTime(gameState.baseTimerSeconds)}`;
+
+        renderGroups();
+        showScreen("groups");
+      } catch (e) {
+        console.warn("Could not restore saved state", e);
+      }
+    }
+
+    document.getElementById("view-instructions-btn").addEventListener("click", () => {
+      showScreen("instructions");
+    });
+    document.getElementById("instructions-back-btn").addEventListener("click", () => {
+      showScreen("setup");
+    });
+
+    window.addEventListener("beforeunload", function (e) {
+      if (gameState.groups && gameState.groups.length > 0) {
+        const message = "Your Hum That Song game progress may be lost if you leave or refresh this page.";
+        e.preventDefault();
+        e.returnValue = message;
+        return message;
+      }
+    });
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      if (screens[name]) {
+        screens[name].classList.add("active");
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function parseSongLabel(song) {
+      const marker = " by ";
+      const markerIndex = song.lastIndexOf(marker);
+      if (markerIndex === -1) {
+        return { title: song, artist: "" };
+      }
+      return {
+        title: song.slice(0, markerIndex),
+        artist: song.slice(markerIndex + marker.length)
+      };
+    }
+
+    function renderSongLabel(container, song, includeTime) {
+      const parsed = parseSongLabel(song);
+      container.textContent = "";
+
+      const title = document.createElement("span");
+      title.className = "song-name";
+      title.textContent = parsed.title + (includeTime || "");
+      container.appendChild(title);
+
+      if (parsed.artist) {
+        const artist = document.createElement("span");
+        artist.className = "song-artist";
+        artist.textContent = `(${parsed.artist})`;
+        container.appendChild(artist);
+      }
+    }
+
+    function setPlainSongMessage(container, message) {
+      container.textContent = message;
+    }
+
+    function updateSongStatus(message, isError, variant) {
+      const el = document.getElementById("song-status");
+      el.textContent = message;
+      if (isError) {
+        el.style.backgroundColor = "#ffd6d6";
+      } else if (variant === "success") {
+        el.style.backgroundColor = "#DFF6DD"; // light green
+      } else {
+        el.style.backgroundColor = "var(--optum-dawn-orange)";
+      }
+    }
+
+    function loadFromEmbedded() {
+      try {
+        const node = document.getElementById("song-data");
+        if (!node) {
+          throw new Error("No embedded song-data script tag found.");
+        }
+        const json = JSON.parse(node.textContent);
+        if (!json.easy || !json.medium || !json.hard) {
+          throw new Error("Embedded data missing easy/medium/hard arrays.");
+        }
+        songData.easy = json.easy.slice();
+        songData.medium = json.medium.slice();
+        songData.hard = json.hard.slice();
+        songsLoaded = true;
+        const totalEasy = songData.easy.length;
+        const totalMed = songData.medium.length;
+        const totalHard = songData.hard.length;
+        updateSongStatus(
+          "Songs successfully loaded",
+          false,
+          "success"
+        );
+        document.getElementById("start-game-btn").disabled = false;
+        restoreStateIfAny();
+      } catch (e) {
+        console.error(e);
+        songsLoaded = false;
+        updateSongStatus(
+          "Could not load embedded song data. Please check the JSON inside this file.",
+          true
+        );
+        document.getElementById("start-game-btn").disabled = true;
+      }
+    }
+
+        // --------- LOAD SONGS ---------
+    function loadSongs() {
+      // Always start with a clean in-memory song list
+      songData.easy = [];
+      songData.medium = [];
+      songData.hard = [];
+      songsLoaded = false;
+
+      updateSongStatus("Loading song list…", false);
+
+      // Load directly from the embedded JSON in <script id="song-data">
+      loadFromEmbedded();
+    }
+
+    // --------- GAME INITIALIZATION ---------
+
+    function setupGame() {
+      if (!songsLoaded) {
+        alert("Songs are not loaded yet.");
+        return;
+      }
+
+      const groupCountInput = document.getElementById("group-count");
+      const minsInput = document.getElementById("timer-mins");
+      const secsInput = document.getElementById("timer-secs");
+
+      const groupCount = Math.max(1, Math.min(16, parseInt(groupCountInput.value || "1", 10)));
+      let mins = parseInt(minsInput.value || "0", 10);
+      let secs = parseInt(secsInput.value || "0", 10);
+      mins = isNaN(mins) ? 0 : Math.max(0, Math.min(59, mins));
+      secs = isNaN(secs) ? 0 : Math.max(0, Math.min(59, secs));
+
+      const totalSeconds = mins * 60 + secs;
+      if (totalSeconds <= 0) {
+        alert("Please set a timer greater than 0 seconds.");
+        return;
+      }
+
+      gameState.baseTimerSeconds = totalSeconds;
+      gameState.groups = [];
+      gameState.currentGroupId = null;
+      gameState.usedGlobal.easy.clear();
+      gameState.usedGlobal.medium.clear();
+      gameState.usedGlobal.hard.clear();
+      gameState.started = true;
+
+      // Allocate songs per group: 20 per difficulty (if available)
+      const perGroupPerDifficulty = 20;
+
+      // Build groups
+      for (let i = 0; i < groupCount; i++) {
+        gameState.groups.push({
+          id: i + 1,
+          name: `Group ${i + 1}`,
+          score: 0,
+          hasPlayed: false,
+          status: "Not played",
+          remainingSeconds: null,
+          songs: {
+            easy: [],
+            medium: [],
+            hard: []
+          },
+          indices: {
+            easy: 0,
+            medium: 0,
+            hard: 0
+          },
+          currentDifficulty: "easy",
+          hardPasses: 0,
+          correctSongs: [],
+          correctSongEvents: [],
+          missedSongs: [],
+          missedSongEvents: [],
+          lastCorrectTimeSeconds: null
+        });
+      }
+
+      // Assign unique songs per difficulty as much as possible
+      ["easy", "medium", "hard"].forEach(diff => {
+        const source = shuffle(songData[diff]);
+        const perGroup = perGroupPerDifficulty;
+        const neededTotal = gameState.groups.length * perGroup;
+
+        if (source.length >= neededTotal) {
+          // Fully unique across groups
+          let offset = 0;
+          gameState.groups.forEach(group => {
+            const slice = source.slice(offset, offset + perGroup);
+            offset += perGroup;
+            group.songs[diff] = slice;
+            slice.forEach(song => gameState.usedGlobal[diff].add(song));
+          });
+        } else {
+          // Not enough unique songs; assign as many as possible, then allow repeats
+          let offset = 0;
+          gameState.groups.forEach(group => {
+            const slice = [];
+            for (let j = 0; j < perGroup; j++) {
+              const idx = (offset + j) % source.length;
+              const song = source[idx];
+              slice.push(song);
+              gameState.usedGlobal[diff].add(song);
+            }
+            offset += perGroup;
+            group.songs[diff] = slice;
+          });
+        }
+      });
+
+      // Update header text
+      const headerTimer = document.getElementById("group-header-timer");
+      headerTimer.textContent = `Round timer: ${formatTime(gameState.baseTimerSeconds)}`;
+
+      renderGroups();
+      showScreen("groups");
+      saveState();
+    }
+
+    // --------- GROUPS RENDERING ---------
+    function renderGroups() {
+      const container = document.getElementById("group-list");
+      container.innerHTML = "";
+      gameState.groups.forEach(group => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "group-btn";
+        btn.disabled = false;
+
+        const main = document.createElement("div");
+        main.className = "group-btn-main";
+
+        const label = document.createElement("div");
+        label.className = "group-label";
+        label.textContent = group.name;
+
+        const score = document.createElement("div");
+        score.className = "group-score";
+        score.textContent = `Score: ${group.score}`;
+
+        main.appendChild(label);
+        main.appendChild(score);
+
+        const status = document.createElement("span");
+        status.className = "group-status-pill";
+        const statusText = group.status || (group.hasPlayed ? "Done" : "Not played");
+        status.textContent = statusText;
+
+        btn.appendChild(main);
+        btn.appendChild(status);
+
+        btn.addEventListener("click", () => {
+          startGroupRound(group.id);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    // --------- ROUND / TIMER ---------
+    function startGroupRound(groupId) {
+      const group = gameState.groups.find(g => g.id === groupId);
+      if (!group) return;
+
+      gameState.currentGroupId = groupId;
+
+      // Mark status as in progress
+      group.status = group.status === "Done" ? "Done" : "In progress";
+
+      // Ensure difficulty and passes are set
+      if (!group.currentDifficulty) {
+        group.currentDifficulty = "easy";
+      }
+      if (group.hardPasses == null) {
+        group.hardPasses = 0;
+      }
+
+      // Reset display
+      document.getElementById("play-group-name").textContent = group.name;
+      document.getElementById("play-score-chip").textContent = `Score: ${group.score}`;
+
+      if (!group.currentSongTitle) {
+        document.getElementById("song-difficulty-label").textContent = "Ready?";
+        setPlainSongMessage(
+          document.getElementById("song-title-label"),
+          "Tap “Start” when the representative is ready."
+        );
+      } else {
+        document.getElementById("song-difficulty-label").textContent = "Song";
+        renderSongLabel(document.getElementById("song-title-label"), group.currentSongTitle);
+      }
+
+      const startBtn = document.getElementById("start-song-btn");
+      startBtn.disabled = false;
+      startBtn.textContent = "▶ Start";
+      startBtn.classList.add("primary");
+      startBtn.classList.remove("paused");
+
+      const successBtn = document.getElementById("success-btn");
+      const passBtn = document.getElementById("pass-btn");
+      successBtn.disabled = true;
+      passBtn.disabled = true;
+
+
+
+      // Prepare timer display from group's remainingSeconds (or default)
+      clearInterval(gameState.timer.intervalId);
+      gameState.timer.intervalId = null;
+      const remaining = group.remainingSeconds != null ? group.remainingSeconds : gameState.baseTimerSeconds;
+      group.remainingSeconds = remaining;
+      gameState.timer.remaining = remaining;
+      const timerEl = document.getElementById("round-timer");
+      timerEl.textContent = formatTime(remaining);
+      timerEl.style.color = remaining <= 30 ? "#B33A3A" : "var(--optum-warm-gray)";
+
+      showScreen("play");
+      saveState();
+    }
+
+    function onTimeUp() {
+      document.getElementById("start-song-btn").disabled = true;
+
+      const backdrop = document.getElementById("modal-backdrop");
+      backdrop.classList.add("active");
+
+      const currentGroup = gameState.groups.find(g => g.id === gameState.currentGroupId);
+      if (currentGroup) {
+        currentGroup.hasPlayed = true;
+        currentGroup.status = "Done";
+        currentGroup.remainingSeconds = 0;
+      }
+      renderGroups();
+      saveState();
+    }
+
+    function closeTimeUpModalAndReturn() {
+      const backdrop = document.getElementById("modal-backdrop");
+      backdrop.classList.remove("active");
+      clearInterval(gameState.timer.intervalId);
+      showScreen("groups");
+    }
+
+    // --------- SONG FLOW ---------
+    function getNextSongForGroup(group, difficulty) {
+      const idx = group.indices[difficulty];
+      const list = group.songs[difficulty] || [];
+      if (idx >= list.length) {
+        return null;
+      }
+      const song = list[idx];
+      group.indices[difficulty] += 1;
+      return song;
+    }
+
+    function drawSong(difficulty) {
+      const group = gameState.groups.find(g => g.id === gameState.currentGroupId);
+      if (!group) return;
+
+      const song = getNextSongForGroup(group, difficulty);
+      const diffLabelEl = document.getElementById("song-difficulty-label");
+      const titleEl = document.getElementById("song-title-label");
+
+      if (!song) {
+        group.currentSongTitle = null;
+        diffLabelEl.textContent = "No more songs in this set.";
+        setPlainSongMessage(titleEl, "You can tap Success or Pass to move to the next difficulty, if available.");
+        return;
+      }
+
+      group.currentSongTitle = song;
+      diffLabelEl.textContent = "Song";
+      renderSongLabel(titleEl, song);
+      group.currentDifficulty = difficulty;
+
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function getElapsedSecondsForGroup(group) {
+      const base = gameState.baseTimerSeconds || 0;
+      const remaining = typeof group.remainingSeconds === "number"
+        ? group.remainingSeconds
+        : (typeof gameState.timer.remaining === "number" ? gameState.timer.remaining : 0);
+      let elapsed = base - remaining;
+      if (!Number.isFinite(elapsed) || elapsed < 0) {
+        elapsed = 0;
+      }
+      return elapsed;
+    }
+
+    function handleStartSong() {
+  const group = gameState.groups.find(g => g.id === gameState.currentGroupId);
+  if (!group) return;
+
+  const timerEl = document.getElementById("round-timer");
+  const startBtn = document.getElementById("start-song-btn");
+  const diffLabelEl = document.getElementById("song-difficulty-label");
+  const titleEl = document.getElementById("song-title-label");
+  const successBtn = document.getElementById("success-btn");
+  const passBtn = document.getElementById("pass-btn");
+
+  // If timer is currently running, pause it
+  if (gameState.timer.intervalId) {
+    clearInterval(gameState.timer.intervalId);
+    gameState.timer.intervalId = null;
+    startBtn.textContent = "▶ Play";
+    startBtn.classList.add("primary");
+    startBtn.classList.remove("paused");
+
+
+    // Hide the song and disable scoring while paused
+    diffLabelEl.textContent = "Paused";
+    setPlainSongMessage(titleEl, "Song hidden. Tap “Play” to show the song again.");
+    successBtn.disabled = true;
+    passBtn.disabled = true;
+
+    // Preserve remaining time on pause
+    group.remainingSeconds = gameState.timer.remaining;
+    saveState();
+    return;
+  }
+
+  // Timer is not running: either start or resume
+  if (group.remainingSeconds == null) {
+    group.remainingSeconds = gameState.baseTimerSeconds;
+  }
+  gameState.timer.remaining = group.remainingSeconds;
+
+  if (gameState.timer.remaining <= 0) {
+    return;
+  }
+
+  // If no song yet, draw first Easy song
+  if (!group.currentSongTitle) {
+    drawSong("easy");
+    successBtn.disabled = false;
+    passBtn.disabled = false;
+  } else {
+    // Restore the current song when resuming
+    diffLabelEl.textContent = "Song";
+    renderSongLabel(titleEl, group.currentSongTitle);
+    successBtn.disabled = false;
+    passBtn.disabled = false;
+  }
+
+  // Update button label to Pause with icon
+  startBtn.textContent = "⏸ Pause";
+  startBtn.classList.remove("primary");
+  startBtn.classList.add("paused");
+
+
+  // Start / resume timer
+  gameState.timer.intervalId = setInterval(() => {
+    const current = typeof group.remainingSeconds === "number"
+      ? group.remainingSeconds
+      : gameState.timer.remaining;
+    const next = current - 1;
+    group.remainingSeconds = next;
+    gameState.timer.remaining = next;
+
+    if (next <= 0) {
+      group.remainingSeconds = 0;
+      gameState.timer.remaining = 0;
+      timerEl.textContent = "00:00";
+      timerEl.style.color = "#B33A3A";
+      clearInterval(gameState.timer.intervalId);
+      gameState.timer.intervalId = null;
+      onTimeUp();
+    } else {
+      timerEl.textContent = formatTime(next);
+      if (next <= 30) {
+        timerEl.style.color = "#B33A3A";
+      } else {
+        timerEl.style.color = "var(--optum-warm-gray)";
+      }
+    }
+    saveState();
+  }, 1000);
+}
+
+function handleResult(isSuccess) {
+      const group = gameState.groups.find(g => g.id === gameState.currentGroupId);
+      if (!group) return;
+
+      if (isSuccess) {
+        if (!group.correctSongs) group.correctSongs = [];
+        if (!group.correctSongEvents) group.correctSongEvents = [];
+        if (group.currentSongTitle) {
+          group.correctSongs.push(group.currentSongTitle);
+          const elapsed = getElapsedSecondsForGroup(group);
+
+          group.correctSongEvents.push({
+            title: group.currentSongTitle,
+            timeSeconds: elapsed
+          });
+          group.lastCorrectTimeSeconds = elapsed;
+        }
+        group.score += 1;
+        document.getElementById("play-score-chip").textContent = `Score: ${group.score}`;
+      } else if (group.currentSongTitle) {
+        if (!group.missedSongs) group.missedSongs = [];
+        if (!group.missedSongEvents) group.missedSongEvents = [];
+        group.missedSongs.push(group.currentSongTitle);
+        group.missedSongEvents.push({
+          title: group.currentSongTitle,
+          timeSeconds: getElapsedSecondsForGroup(group)
+        });
+      }
+      renderGroups();
+
+      const nextDifficulty = getNextDifficulty(group.currentDifficulty, isSuccess, group);
+      drawSong(nextDifficulty);
+      saveState();
+    }
+
+    function getNextDifficulty(currentDifficulty, isSuccess, group) {
+      if (currentDifficulty === "easy") {
+        if (isSuccess) {
+          return "medium";
+        }
+        return "easy";
+      }
+
+      if (currentDifficulty === "medium") {
+        if (isSuccess) {
+          return "hard";
+        }
+        return "medium";
+      }
+
+      if (currentDifficulty === "hard") {
+        if (isSuccess) {
+          group.hardPasses = 0;
+          return "easy";
+        } else {
+          group.hardPasses += 1;
+          if (group.hardPasses >= 2) {
+            group.hardPasses = 0;
+            return "easy";
+          }
+          return "hard";
+        }
+      }
+
+      return "easy";
+    }
+
+    function backToGroupsFromPlay() {
+      clearInterval(gameState.timer.intervalId);
+      gameState.timer.intervalId = null;
+      const currentGroup = gameState.groups.find(g => g.id === gameState.currentGroupId);
+      if (currentGroup) {
+        if (typeof currentGroup.remainingSeconds === "number" && currentGroup.remainingSeconds > 0) {
+          currentGroup.status = "In progress";
+          currentGroup.hasPlayed = false;
+        } else {
+          currentGroup.status = "Done";
+          currentGroup.hasPlayed = true;
+        }
+      }
+      renderGroups();
+      showScreen("groups");
+      saveState();
+    }
+
+    // --------- TIE-BREAKER ---------
+    function openTiebreaker() {
+      const container = document.getElementById("tiebreak-checkboxes");
+      container.innerHTML = "";
+
+      if (gameState.groups.length === 0) return;
+
+      gameState.groups.forEach(group => {
+        const wrapper = document.createElement("label");
+        wrapper.className = "checkbox-item";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = String(group.id);
+
+        const text = document.createElement("div");
+        text.style.display = "flex";
+        text.style.flexDirection = "column";
+
+        const line1 = document.createElement("span");
+        line1.textContent = group.name;
+
+        const line2 = document.createElement("span");
+        line2.style.fontSize = "0.8rem";
+        line2.style.opacity = "0.8";
+        line2.textContent = `Score: ${group.score}`;
+
+        text.appendChild(line1);
+        text.appendChild(line2);
+
+        wrapper.appendChild(cb);
+        wrapper.appendChild(text);
+        container.appendChild(wrapper);
+      });
+
+      showScreen("tiebreak");
+    }
+
+    function applyTiebreaker() {
+      const container = document.getElementById("tiebreak-checkboxes");
+      const selectedIds = Array.from(container.querySelectorAll("input[type='checkbox']:checked"))
+        .map(cb => parseInt(cb.value, 10));
+
+      if (selectedIds.length < 2) {
+        alert("Please select at least two groups for a tie-breaker.");
+        return;
+      }
+
+      // Filter groups to only selected
+      gameState.groups = gameState.groups.filter(g => selectedIds.includes(g.id));
+
+      // Reset per-group round flags but keep scores
+      gameState.groups.forEach(g => {
+        g.hasPlayed = false;
+        g.status = "Not played";
+        g.remainingSeconds = null;
+        g.songs = { easy: [], medium: [], hard: [] };
+        g.indices = { easy: 0, medium: 0, hard: 0 };
+        g.currentDifficulty = "easy";
+        g.hardPasses = 0;
+        g.correctSongs = g.correctSongs || [];
+        g.correctSongEvents = g.correctSongEvents || [];
+        g.missedSongs = g.missedSongs || [];
+        g.missedSongEvents = g.missedSongEvents || [];
+      });
+
+      // Build list of songs that are not yet used globally
+      const perGroupPerDifficulty = 20;
+
+      ["easy", "medium", "hard"].forEach(diff => {
+        const alreadyUsed = gameState.usedGlobal[diff];
+        const pool = songData[diff].filter(song => !alreadyUsed.has(song));
+        const shuffled = shuffle(pool);
+        const neededTotal = gameState.groups.length * perGroupPerDifficulty;
+
+        if (shuffled.length >= neededTotal) {
+          let offset = 0;
+          gameState.groups.forEach(group => {
+            const slice = shuffled.slice(offset, offset + perGroupPerDifficulty);
+            offset += perGroupPerDifficulty;
+            group.songs[diff] = slice;
+            slice.forEach(song => alreadyUsed.add(song));
+          });
+        } else {
+          // Not enough fresh songs: use all remaining fresh ones, then allow some repeats as backup
+          let offset = 0;
+          const backup = shuffle(songData[diff]); // may include used songs
+          gameState.groups.forEach(group => {
+            const slice = [];
+            for (let i = 0; i < perGroupPerDifficulty; i++) {
+              if (offset + i < shuffled.length) {
+                const freshSong = shuffled[offset + i];
+                slice.push(freshSong);
+                alreadyUsed.add(freshSong);
+              } else {
+                const backupSong = backup[(offset + i) % backup.length];
+                slice.push(backupSong);
+                alreadyUsed.add(backupSong);
+              }
+            }
+            offset += perGroupPerDifficulty;
+            group.songs[diff] = slice;
+          });
+        }
+      });
+
+      renderGroups();
+      showScreen("groups");
+      saveState();
+    }
+
+    function cancelTiebreaker() {
+      showScreen("groups");
+    }
+
+    // --------- RESULTS ---------
+    function normalizeSongEvents(group, eventKey, legacyKey) {
+      if (!Array.isArray(group[eventKey])) {
+        group[eventKey] = [];
+      }
+      if (group[eventKey].length === 0 && Array.isArray(group[legacyKey])) {
+        group[eventKey] = group[legacyKey].map((title) => ({
+          title,
+          timeSeconds: null
+        }));
+      }
+      return group[eventKey];
+    }
+
+    function syncGroupScoreFromEvents(group) {
+      const correctEvents = normalizeSongEvents(group, "correctSongEvents", "correctSongs");
+      group.correctSongs = correctEvents.map((ev) => ev.title);
+      group.score = correctEvents.length;
+      const timedEvents = correctEvents.filter((ev) => typeof ev.timeSeconds === "number" && ev.timeSeconds >= 0);
+      group.lastCorrectTimeSeconds = timedEvents.length
+        ? Math.max(...timedEvents.map((ev) => ev.timeSeconds))
+        : null;
+
+      const missedEvents = normalizeSongEvents(group, "missedSongEvents", "missedSongs");
+      group.missedSongs = missedEvents.map((ev) => ev.title);
+    }
+
+    function getSortedResultGroups() {
+      gameState.groups.forEach(syncGroupScoreFromEvents);
+      return [...gameState.groups].sort((a, b) => {
+        if (b.score !== a.score) {
+          return b.score - a.score;
+        }
+
+        const aTime = typeof a.lastCorrectTimeSeconds === "number" ? a.lastCorrectTimeSeconds : Infinity;
+        const bTime = typeof b.lastCorrectTimeSeconds === "number" ? b.lastCorrectTimeSeconds : Infinity;
+        if (aTime !== bTime) {
+          return aTime - bTime;
+        }
+
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function formatEventTime(ev) {
+      if (typeof ev.timeSeconds !== "number" || ev.timeSeconds < 0) {
+        return "";
+      }
+      const mins = Math.floor(ev.timeSeconds / 60);
+      const secs = ev.timeSeconds % 60;
+      return ` - ${mins}:${secs.toString().padStart(2, "0")}`;
+    }
+
+    function moveResultSong(groupId, fromKey, toKey, eventIndex) {
+      const group = gameState.groups.find(g => g.id === groupId);
+      if (!group) return;
+
+      const fromLegacyKey = fromKey === "correctSongEvents" ? "correctSongs" : "missedSongs";
+      const toLegacyKey = toKey === "correctSongEvents" ? "correctSongs" : "missedSongs";
+      const fromEvents = normalizeSongEvents(group, fromKey, fromLegacyKey);
+      const toEvents = normalizeSongEvents(group, toKey, toLegacyKey);
+      const moved = fromEvents.splice(eventIndex, 1)[0];
+      if (!moved) return;
+
+      toEvents.push(moved);
+      syncGroupScoreFromEvents(group);
+      renderGroups();
+      renderResults();
+      saveState();
+    }
+
+    function createResultSongSection(group, title, events, actionLabel, actionClass, onAction) {
+      const section = document.createElement("div");
+      section.className = "result-song-section";
+
+      const heading = document.createElement("div");
+      heading.className = "result-song-heading";
+      heading.textContent = `${title} (${events.length})`;
+      section.appendChild(heading);
+
+      if (!events.length) {
+        const empty = document.createElement("div");
+        empty.style.opacity = "0.75";
+        empty.textContent = "None";
+        section.appendChild(empty);
+        return section;
+      }
+
+      const list = document.createElement("ul");
+      list.className = "result-song-list";
+      events.forEach((ev, index) => {
+        const item = document.createElement("li");
+        item.className = "result-song-item";
+
+        const songTitle = document.createElement("span");
+        songTitle.className = "result-song-title";
+        renderSongLabel(songTitle, ev.title, formatEventTime(ev));
+
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = `result-song-action ${actionClass}`;
+        action.setAttribute("aria-label", `${actionLabel} ${ev.title} for ${group.name}`);
+        action.title = actionLabel;
+        action.textContent = actionClass === "remove" ? "x" : "+";
+        action.addEventListener("click", () => onAction(index));
+
+        item.appendChild(songTitle);
+        item.appendChild(action);
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+      return section;
+    }
+
+    function renderResults() {
+      if (gameState.groups.length === 0) {
+        alert("No groups to show.");
+        return;
+      }
+
+      const sorted = getSortedResultGroups();
+      const resultsList = document.getElementById("results-list");
+      resultsList.innerHTML = "";
+
+      const winner = sorted[0];
+      const topScore = winner.score;
+      const lastTime = typeof winner.lastCorrectTimeSeconds === "number" ? winner.lastCorrectTimeSeconds : null;
+
+      const summary = document.getElementById("results-summary");
+      if (lastTime != null && lastTime !== Infinity) {
+        const mins = Math.floor(lastTime / 60);
+        const secs = lastTime % 60;
+        const formatted = `${mins}:${secs.toString().padStart(2, "0")}`;
+        summary.textContent = `${winner.name} wins with ${topScore} point${topScore === 1 ? "" : "s"}, based on the fastest last correct song (${formatted}).`;
+      } else {
+        summary.textContent = `${winner.name} wins with ${topScore} point${topScore === 1 ? "" : "s"}.`;
+      }
+
+      sorted.forEach((group, index) => {
+        const row = document.createElement("div");
+        row.className = "result-row";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.flexDirection = "column";
+        left.style.width = "100%";
+
+        const headerRow = document.createElement("div");
+        headerRow.style.display = "flex";
+        headerRow.style.alignItems = "center";
+        headerRow.style.justifyContent = "space-between";
+        headerRow.style.columnGap = "0.5rem";
+
+        const rank = document.createElement("span");
+        rank.className = "result-rank";
+        rank.textContent = `#${index + 1} ${group.name}`;
+
+        const score = document.createElement("span");
+        score.style.fontSize = "0.8rem";
+        score.style.opacity = "0.8";
+        score.textContent = `Score: ${group.score}`;
+
+        const correctEvents = normalizeSongEvents(group, "correctSongEvents", "correctSongs");
+        const missedEvents = normalizeSongEvents(group, "missedSongEvents", "missedSongs");
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        if (index === 0) {
+          tag.textContent = "Winner";
+          tag.style.backgroundColor = "var(--optum-dawn-orange)";
+        } else if (group.score === topScore) {
+          tag.textContent = "Top score";
+        } else {
+          tag.textContent = "Played";
+        }
+
+        headerRow.appendChild(rank);
+        headerRow.appendChild(tag);
+
+        left.appendChild(headerRow);
+        left.appendChild(score);
+        left.appendChild(createResultSongSection(
+          group,
+          "Successful songs",
+          correctEvents,
+          "Remove from successful songs",
+          "remove",
+          (eventIndex) => moveResultSong(group.id, "correctSongEvents", "missedSongEvents", eventIndex)
+        ));
+        left.appendChild(createResultSongSection(
+          group,
+          "Missed songs",
+          missedEvents,
+          "Add to successful songs",
+          "add",
+          (eventIndex) => moveResultSong(group.id, "missedSongEvents", "correctSongEvents", eventIndex)
+        ));
+
+        row.appendChild(left);
+        resultsList.appendChild(row);
+      });
+    }
+
+    function openResults() {
+      renderResults();
+      showScreen("results");
+      saveState();
+    }
+    function resultsBackToGroups() {
+      showScreen("groups");
+    }
+
+    function resetAll() {
+      if (!confirm("Reset everything and start a new game?")) return;
+      clearInterval(gameState.timer.intervalId);
+      gameState.timer.intervalId = null;
+      gameState.started = false;
+      gameState.groups = [];
+      gameState.currentGroupId = null;
+      gameState.usedGlobal.easy.clear();
+      gameState.usedGlobal.medium.clear();
+      gameState.usedGlobal.hard.clear();
+      songData.easy = [];
+      songData.medium = [];
+      songData.hard = [];
+      songsLoaded = false;
+      document.getElementById("group-list").innerHTML = "";
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn("Could not clear saved state", e);
+      }
+      showScreen("setup");
+      loadSongs();
+    }
+
+    
+    function reloadSongsAndReset() {
+      if (!confirm("Reload the song list and clear current game progress?")) return;
+      clearInterval(gameState.timer.intervalId);
+      gameState.timer.intervalId = null;
+      gameState.started = false;
+      gameState.groups = [];
+      gameState.currentGroupId = null;
+      gameState.usedGlobal.easy.clear();
+      gameState.usedGlobal.medium.clear();
+      gameState.usedGlobal.hard.clear();
+      songData.easy = [];
+      songData.medium = [];
+      songData.hard = [];
+      songsLoaded = false;
+      document.getElementById("group-list").innerHTML = "";
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn("Could not clear saved state", e);
+      }
+      showScreen("setup");
+      loadSongs();
+    }
+
+    // --------- EVENT LISTENERS ---------
+    document.getElementById("start-game-btn").addEventListener("click", setupGame);
+    document.getElementById("retry-load-btn").addEventListener("click", reloadSongsAndReset);
+
+    document.getElementById("start-song-btn").addEventListener("click", handleStartSong);
+    document.getElementById("success-btn").addEventListener("click", () => handleResult(true));
+    document.getElementById("pass-btn").addEventListener("click", () => handleResult(false));
+    document.getElementById("back-to-groups-btn").addEventListener("click", backToGroupsFromPlay);
+
+    document.getElementById("modal-ok-btn").addEventListener("click", closeTimeUpModalAndReturn);
+
+    document.getElementById("tiebreak-btn").addEventListener("click", openTiebreaker);
+    document.getElementById("apply-tiebreak-btn").addEventListener("click", applyTiebreaker);
+    document.getElementById("cancel-tiebreak-btn").addEventListener("click", cancelTiebreaker);
+
+    document.getElementById("end-btn").addEventListener("click", openResults);
+
+    document.getElementById("results-back-btn").addEventListener("click", resultsBackToGroups);
+    document.getElementById("results-reset-btn").addEventListener("click", resetAll);
+    document.getElementById("reset-btn").addEventListener("click", resetAll);
+
+    // Instructions navigation
+    const viewInstructionsBtn = document.getElementById("view-instructions-btn");
+    const viewInstructionsGroupsBtn = document.getElementById("view-instructions-groups-btn");
+    const instructionsBackBtn = document.getElementById("instructions-back-btn");
+
+    if (viewInstructionsBtn) {
+      viewInstructionsBtn.addEventListener("click", () => {
+        lastInstructionsSource = "setup";
+        showScreen("instructions");
+      });
+    }
+
+    if (viewInstructionsGroupsBtn) {
+      viewInstructionsGroupsBtn.addEventListener("click", () => {
+        lastInstructionsSource = "groups";
+        showScreen("instructions");
+      });
+    }
+
+    if (instructionsBackBtn) {
+      instructionsBackBtn.addEventListener("click", () => {
+        const target = screens[lastInstructionsSource] ? lastInstructionsSource : "setup";
+        showScreen(target);
+      });
+    }
+
+    // --------- INIT ---------
+    loadSongs();
+  </script>
+</body>
+</html>
