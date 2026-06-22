@@ -26,18 +26,20 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background-color: #FFFFFF;
+      background-color: var(--optum-warm-white);
       color: var(--optum-warm-gray);
+      -webkit-font-smoothing: antialiased;
     }
 
     #app {
-      max-width: 480px;
+      width: 100%;
+      max-width: 560px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 1rem 1.25rem 2.5rem;
+      padding: max(0.8rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
     h1, h2, h3 {
@@ -47,7 +49,8 @@
     }
 
     h1 {
-      font-size: 1.4rem;
+      font-size: clamp(1.35rem, 7vw, 2rem);
+      line-height: 1.05;
     }
 
     h2 {
@@ -62,15 +65,31 @@
 
     .card {
       background-color: #FFFFFF;
-      border-radius: 16px;
-      padding: 0;
-      box-shadow: none;
-      border: none;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 10px 28px rgba(61,60,56,0.08);
+      border: 1px solid rgba(237,232,224,0.95);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--optum-orange);
     }
 
     .card-header {
-      display: block;
-      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      padding-top: 0.35rem;
     }
 
     .card-header-top {
@@ -81,49 +100,94 @@
       margin-bottom: 0.15rem;
     }
 
+    .play-header {
+      display: block;
+    }
+
+    .play-header .card-header-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    #play-group-name {
+      margin-bottom: 0;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: clamp(1.55rem, 8vw, 2.2rem);
+    }
+
     .card-subtitle {
-      margin: 0.1rem 0 0;
+      margin: 0.45rem 0 0;
       font-size: 0.9rem;
       line-height: 1.4;
     }
 
+    .brand-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--optum-warm-gray);
+    }
+
+    .brand-dot {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 50%;
+      background-color: var(--optum-orange);
+      box-shadow: 0.42rem 0 0 var(--optum-sky-blue);
+      flex: 0 0 auto;
+    }
+
     .pill {
       border-radius: 999px;
-      padding: 0.2rem 0.6rem;
+      padding: 0.28rem 0.65rem;
       font-size: 0.75rem;
       font-weight: 600;
       background-color: var(--optum-dawn-orange);
       color: var(--optum-warm-gray);
+      white-space: nowrap;
     }
 
     label {
       display: block;
-      font-size: 0.85rem;
-      margin-bottom: 0.2rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
     }
 
     input[type="number"],
     input[type="text"],
     select {
       width: 100%;
-      padding: 0.5rem 0.6rem;
-      border-radius: 999px;
+      min-height: 48px;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
       border: 1px solid var(--optum-horizon);
-      font-size: 0.95rem;
+      font-size: 1rem;
       outline: none;
       background-color: #FFFFFF;
+      color: var(--optum-warm-gray);
     }
 
     input:focus,
     select:focus {
-      border-color: var(--optum-orange);
-      box-shadow: 0 0 0 2px rgba(255,97,43,0.15);
+      border-color: var(--optum-dark-orange);
+      box-shadow: 0 0 0 3px rgba(255,97,43,0.18);
     }
 
     .input-row {
       display: flex;
-      gap: 0.6rem;
-      margin-top: 0.4rem;
+      gap: 0.7rem;
+      margin-top: 0.75rem;
     }
 
     .input-row > div {
@@ -133,25 +197,26 @@
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
+      gap: 0.65rem;
+      margin-top: 1rem;
     }
 
     .play-controls {
-      justify-content: space-between;
-      align-items: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: stretch;
     }
 
     .play-right-buttons {
-      display: flex;
-      gap: 0.5rem;
+      display: contents;
     }
 
     button {
       border: none;
-      border-radius: 999px;
-      padding: 0.55rem 1.1rem;
-      font-size: 0.95rem;
+      border-radius: 8px;
+      min-height: 48px;
+      padding: 0.72rem 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
       background-color: var(--optum-horizon);
@@ -160,10 +225,12 @@
       align-items: center;
       justify-content: center;
       gap: 0.3rem;
+      transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+      touch-action: manipulation;
     }
 
     button.primary {
-      background-color: var(--optum-orange);
+      background-color: var(--optum-warm-gray);
       color: #FFFFFF;
     }
 
@@ -175,6 +242,11 @@
     button.ghost {
       background-color: transparent;
       border: 1px solid var(--optum-horizon);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(12,85,184,0.35);
+      outline-offset: 2px;
     }
 
     button.success {
@@ -193,8 +265,8 @@
     }
 
     .helper-text {
-      font-size: 0.78rem;
-      color: #666;
+      font-size: 0.82rem;
+      color: #575650;
       margin-top: 0.25rem;
     }
 
@@ -211,18 +283,19 @@
     .group-list {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.65rem;
       margin-top: 0.4rem;
     }
 
     .group-btn {
       width: 100%;
       justify-content: space-between;
-      padding: 0.7rem 0.85rem;
-      border-radius: 999px;
+      min-height: 64px;
+      padding: 0.85rem 0.9rem;
+      border-radius: 8px;
       background-color: #FFFFFF;
       border: 1px solid var(--optum-horizon);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      box-shadow: 0 4px 12px rgba(61,60,56,0.06);
     }
 
     .group-btn-main {
@@ -232,7 +305,7 @@
     }
 
     .group-label {
-      font-size: 0.95rem;
+      font-size: 1.02rem;
       font-weight: 600;
     }
 
@@ -243,18 +316,31 @@
 
     .group-status-pill {
       font-size: 0.75rem;
-      padding: 0.15rem 0.55rem;
+      padding: 0.22rem 0.58rem;
       border-radius: 999px;
       background-color: var(--optum-horizon);
       color: var(--optum-warm-gray);
       white-space: nowrap;
     }
 
+    .group-status-pill.done {
+      background-color: #DFF6DD;
+      color: #145C2D;
+    }
+
+    .group-status-pill.in-progress {
+      background-color: var(--optum-sky-blue);
+      color: var(--optum-warm-gray);
+    }
+
     .timer {
       font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 1.6rem;
+      font-size: clamp(1.55rem, 8vw, 2.25rem);
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      background-color: var(--optum-warm-white);
     }
 
     .timer-label {
@@ -265,10 +351,15 @@
     }
 
     .song-display {
-      margin-top: 0.75rem;
-      padding: 0.8rem 0.9rem;
-      border-radius: 12px;
+      margin-top: 0.9rem;
+      min-height: 260px;
+      padding: 1rem;
+      border-radius: 8px;
       background-color: var(--optum-warm-white);
+      border: 1px solid var(--optum-horizon);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .song-difficulty {
@@ -279,15 +370,16 @@
       margin-bottom: 0.2rem;
     }
 
-        button.paused {
+    button.paused {
       background-color: #FFFFFF;
       color: var(--optum-warm-gray);
       border: 1px solid #ccc;
     }
 
     .song-title {
-      font-size: 2rem;
+      font-size: clamp(1.85rem, 10vw, 3.2rem);
       font-weight: 600;
+      line-height: 1.02;
     }
 
     .song-title .song-name,
@@ -318,11 +410,12 @@
     }
 
     .chip {
-      font-size: 0.78rem;
-      padding: 0.2rem 0.6rem;
+      font-size: 0.82rem;
+      padding: 0.28rem 0.65rem;
       border-radius: 999px;
       background-color: var(--optum-sky-blue);
       color: var(--optum-warm-gray);
+      font-weight: 700;
     }
 
     .footer-note {
@@ -333,11 +426,11 @@
     }
 
     .alert {
-      font-size: 0.8rem;
-      padding: 0.45rem 0.6rem;
-      border-radius: 10px;
+      font-size: 0.84rem;
+      padding: 0.7rem 0.75rem;
+      border-radius: 8px;
       background-color: var(--optum-dawn-orange);
-      margin-top: 0.4rem;
+      margin-top: 0.75rem;
     }
 
     .tag {
@@ -355,22 +448,22 @@
       margin-top: 0.4rem;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.75rem;
     }
 
     .result-row {
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      padding: 0.4rem 0.6rem;
-      border-radius: 12px;
+      padding: 0.75rem;
+      border-radius: 8px;
       background-color: #FFFFFF;
       border: 1px solid var(--optum-horizon);
     }
 
     .result-rank {
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 1rem;
     }
 
     .result-song-section {
@@ -378,7 +471,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.28rem;
-      font-size: 0.78rem;
+      font-size: 0.84rem;
     }
 
     .result-song-heading {
@@ -400,7 +493,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      padding: 0.32rem 0.45rem;
+      padding: 0.5rem;
       border-radius: 8px;
       border: 1px solid var(--optum-horizon);
       background-color: var(--optum-warm-white);
@@ -412,9 +505,10 @@
     }
 
     .result-song-action {
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      flex: 0 0 36px;
       padding: 0;
       border-radius: 50%;
       font-size: 1rem;
@@ -442,15 +536,16 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.45rem 0.6rem;
-      border-radius: 12px;
+      min-height: 52px;
+      padding: 0.6rem 0.7rem;
+      border-radius: 8px;
       background-color: #FFFFFF;
       border: 1px solid var(--optum-horizon);
     }
 
     .checkbox-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
     }
 
     .sr-only {
@@ -483,7 +578,7 @@
       max-width: 360px;
       width: 100%;
       background-color: #FFFFFF;
-      border-radius: 16px;
+      border-radius: 8px;
       padding: 1rem 1.1rem 1rem;
       box-shadow: 0 4px 16px rgba(0,0,0,0.18);
       border: 1px solid var(--optum-horizon);
@@ -498,14 +593,73 @@
       margin-top: 0.15rem;
     }
 
-    @media (min-width: 520px) {
-      #app {
-        max-width: 520px;
-      }
+    .play-action-dock {
+      position: sticky;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      z-index: 10;
+      padding: 0.55rem;
+      margin-left: -0.55rem;
+      margin-right: -0.55rem;
+      border-radius: 8px;
+      background-color: rgba(250,248,242,0.96);
+      border: 1px solid var(--optum-horizon);
+      box-shadow: 0 -8px 24px rgba(61,60,56,0.08);
     }
-  
-    #back-to-groups-btn {
-      margin-top: 200px;
+
+    .stacked-actions button {
+      flex: 1 1 100%;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        background-color: #FFFFFF;
+      }
+
+      #app {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+
+      .card {
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+      }
+
+      .card::before {
+        display: none;
+      }
+
+      .screen {
+        gap: 0.65rem;
+      }
+
+      .card-header {
+        margin-bottom: 0.9rem;
+        padding-top: 0;
+      }
+
+      .play-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #start-song-btn {
+        grid-column: 1 / -1;
+      }
+
+      .play-action-dock {
+        margin-left: -0.75rem;
+        margin-right: -0.75rem;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+      }
+
+      .song-display {
+        min-height: 300px;
+      }
     }
 
   </style>
@@ -517,6 +671,7 @@
       <div class="card">
         <div class="card-header">
           <div>
+            <div class="brand-line"><span class="brand-dot" aria-hidden="true"></span>Optum engagement</div>
             <h1>Hum That Song!</h1>
             <p>Host-only controller for your team humming game.</p>
           </div>
@@ -544,7 +699,7 @@
           Loading song list&hellip;
         </div>
 
-        <div class="btn-row">
+        <div class="btn-row stacked-actions">
           <button id="start-game-btn" class="primary" disabled>Start game</button>
           <button id="retry-load-btn" class="ghost" type="button" style="display:none;">Reload songs</button>
           <button id="view-instructions-btn" class="ghost" type="button">Instructions</button>
@@ -558,7 +713,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h1>Groups & Scores</h1>
+            <div class="brand-line"><span class="brand-dot" aria-hidden="true"></span>Round control</div>
+            <h1>Groups & scores</h1>
             <p id="group-header-timer" style="font-size:0.85rem;"></p>
           </div>
           <span class="pill">Round</span>
@@ -566,7 +722,7 @@
 
         <div id="group-list" class="group-list" aria-live="polite"></div>
 
-        <div class="btn-row">
+        <div class="btn-row stacked-actions">
           <button id="tiebreak-btn" class="secondary" type="button">Tie-breaker</button>
           <button id="reset-btn" class="ghost" type="button">Reset</button>
           <button id="view-instructions-groups-btn" class="ghost" type="button">Instructions</button>
@@ -580,7 +736,7 @@
     <!-- PLAY SCREEN -->
     <section id="screen-play" class="screen" aria-label="Play">
       <div class="card">
-        <div class="card-header">
+        <div class="card-header play-header">
           <div class="card-header-top">
             <h1 id="play-group-name">Group</h1>
             <div id="round-timer" class="timer">00:00</div>
@@ -597,7 +753,7 @@
           <div class="song-title" id="song-title-label">Tap &ldquo;Start song&rdquo; when the representative is ready.</div>
         </div>
 
-        <div class="btn-row play-controls">
+        <div class="btn-row play-controls play-action-dock">
           <button id="start-song-btn" class="primary" type="button">▶ Start</button>
           <div class="play-right-buttons">
             <button id="success-btn" class="success" type="button" disabled>Success</button>
@@ -605,7 +761,7 @@
           </div>
         </div>
 
-        <div class="btn-row">
+        <div class="btn-row stacked-actions">
           <button id="back-to-groups-btn" class="ghost" type="button">Back to groups</button>
         </div>
       </div>
@@ -629,7 +785,7 @@
           Only selected groups will remain. They get a fresh batch of songs that have not been used before.
         </p>
 
-        <div class="btn-row">
+        <div class="btn-row stacked-actions">
           <button id="apply-tiebreak-btn" class="primary" type="button">Apply tie-breaker</button>
           <button id="cancel-tiebreak-btn" class="ghost" type="button">Cancel</button>
         </div>
@@ -649,7 +805,7 @@
 
         <div id="results-list" class="results-list"></div>
 
-        <div class="btn-row">
+        <div class="btn-row stacked-actions">
           <button id="results-back-btn" class="ghost" type="button">Back to groups</button>
           <button id="results-reset-btn" class="primary" type="button">New game</button>
         </div>
@@ -663,7 +819,7 @@
           <div>
             <h1>Instructions</h1>
           </div>
-          <span class="pill">How to Play</span>
+          <span class="pill">How to play</span>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:0.9rem; line-height:1.45;">
@@ -1281,6 +1437,11 @@
         status.className = "group-status-pill";
         const statusText = group.status || (group.hasPlayed ? "Done" : "Not played");
         status.textContent = statusText;
+        if (statusText === "Done") {
+          status.classList.add("done");
+        } else if (statusText === "In progress") {
+          status.classList.add("in-progress");
+        }
 
         btn.appendChild(main);
         btn.appendChild(status);
