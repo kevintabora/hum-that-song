@@ -184,6 +184,29 @@
       box-shadow: 0 0 0 3px rgba(255,97,43,0.18);
     }
 
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-top: 0.8rem;
+      padding: 0.75rem;
+      border: 1px solid var(--optum-horizon);
+      border-radius: 8px;
+      background-color: var(--optum-warm-white);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 0.1rem 0 0;
+      accent-color: var(--optum-warm-gray);
+      flex: 0 0 auto;
+    }
+
+    .toggle-row label {
+      margin-bottom: 0.12rem;
+    }
+
     .input-row {
       display: flex;
       gap: 0.7rem;
@@ -294,8 +317,9 @@
       padding: 0.85rem 0.9rem;
       border-radius: 8px;
       background-color: #FFFFFF;
-      border: 1px solid var(--optum-horizon);
+      border: 1px solid var(--group-border, var(--optum-horizon));
       box-shadow: 0 4px 12px rgba(61,60,56,0.06);
+      border-left: 6px solid var(--group-color, var(--optum-horizon));
     }
 
     .group-btn-main {
@@ -306,7 +330,8 @@
 
     .group-label {
       font-size: 1.02rem;
-      font-weight: 600;
+      font-weight: 800;
+      color: var(--group-color, var(--optum-warm-gray));
     }
 
     .group-score {
@@ -778,6 +803,14 @@
           <p class="helper-text">Each group will get its own song set per difficulty.</p>
         </div>
 
+        <div class="toggle-row">
+          <input type="checkbox" id="use-color-groups" checked />
+          <div>
+            <label for="use-color-groups">Use colors as group names</label>
+            <p class="helper-text">The first four groups will be Red, Blue, Green and Yellow.</p>
+          </div>
+        </div>
+
         <div class="input-row" style="margin-top:0.6rem;">
           <div>
             <label for="timer-mins">Timer minutes</label>
@@ -920,7 +953,7 @@
             <li>Group the participants into small teams (for example, 3–6 groups) and have each group sit together.</li>
             <li>Before explaining the name of the game and mechanics, ask each group to select two representatives who will take turns humming the songs for their team.</li>
             <li>When they’ve already selected, reveal the name of the game: <strong>Hum That Song!</strong> Explain that the goal is to guess as many songs as their representatives can hum within the time limit.</li>
-            <li>On the host app’s <strong>Setup</strong> screen, enter the number of groups and the round timer. Once songs are loaded and the <strong>Start game</strong> button is enabled, click it to generate the groups and their song sets.</li>
+            <li>On the host app’s <strong>Setup</strong> screen, enter the number of groups and the round timer. Keep the color grouping option on if you want color-based group names. Once songs are loaded and the <strong>Start game</strong> button is enabled, click it to generate the groups and their song sets.</li>
             <li>Explain that the game is played one group at a time. On the <strong>Groups &amp; Scores</strong> screen, tap a group to start their humming round.</li>
             <li>On the <strong>Play</strong> screen, show the screen only to the humming representative. When they are ready, tap <strong>Start</strong> to start the timer and reveal the first song. Quietly show or tell the song title to the hummer so only they can see it.</li>
             <li>The representative hums the melody (no lyrics, no spelling, and no obvious gestures if you want stricter rules). The rest of the group guesses the title. When they get it right, tap <strong>Success</strong> to award 1 point and move to the next song. If they want to skip, tap <strong>Pass</strong> to move to the next song without scoring.</li>
@@ -1180,6 +1213,7 @@
     const gameState = {
       started: false,
       baseTimerSeconds: 60,
+      useColorGroups: true,
       groups: [], // {id, name, score, hasPlayed, songs:{easy:[],medium:[],hard:[]}, indices:{..}, currentDifficulty, hardPasses}
       currentGroupId: null,
       timer: {
@@ -1195,6 +1229,25 @@
 
 
     const STORAGE_KEY = "humThatSongState_v1";
+
+    const GROUP_COLOR_PALETTE = [
+      { name: "Red", color: "#B33A3A", border: "#E4B4B0" },
+      { name: "Blue", color: "#0C55B8", border: "#B8D1F3" },
+      { name: "Green", color: "#1B8E3F", border: "#B7E3C3" },
+      { name: "Yellow", color: "#8A6A00", border: "#E7D58C" },
+      { name: "Orange", color: "#D74120", border: "#F5BBA9" },
+      { name: "Purple", color: "#6F4BB2", border: "#D2C5EE" },
+      { name: "Teal", color: "#007C89", border: "#A9DDE3" },
+      { name: "Pink", color: "#B0447B", border: "#EDBCD4" },
+      { name: "Gray", color: "#5E625E", border: "#D2D4D0" },
+      { name: "Brown", color: "#7A5635", border: "#D9C2AD" },
+      { name: "Cyan", color: "#0076A8", border: "#AAD4E6" },
+      { name: "Lime", color: "#5C7F1E", border: "#C9DDA5" },
+      { name: "Maroon", color: "#8E2D4E", border: "#E0AFC0" },
+      { name: "Navy", color: "#244B82", border: "#B6C8E2" },
+      { name: "Mint", color: "#28866F", border: "#B7DDD4" },
+      { name: "Gold", color: "#9A6400", border: "#E4C783" }
+    ];
 
     // --------- DOM HELPERS ---------
     const screens = {
@@ -1221,6 +1274,7 @@
         const stateToSave = {
           version: 1,
           baseTimerSeconds: gameState.baseTimerSeconds,
+          useColorGroups: gameState.useColorGroups,
           groups: gameState.groups,
           currentGroupId: gameState.currentGroupId,
           timerRemaining: gameState.timer.remaining,
@@ -1245,6 +1299,7 @@
         if (!saved || !Array.isArray(saved.groups) || saved.groups.length === 0) return;
 
         gameState.baseTimerSeconds = saved.baseTimerSeconds || gameState.baseTimerSeconds;
+        gameState.useColorGroups = saved.useColorGroups !== false;
         gameState.groups = saved.groups;
         gameState.currentGroupId = saved.currentGroupId || null;
         gameState.timer.remaining = saved.timerRemaining || gameState.baseTimerSeconds;
@@ -1256,6 +1311,10 @@
 
         const headerTimer = document.getElementById("group-header-timer");
         headerTimer.textContent = `Round timer: ${formatTime(gameState.baseTimerSeconds)}`;
+        const colorGroupsInput = document.getElementById("use-color-groups");
+        if (colorGroupsInput) {
+          colorGroupsInput.checked = gameState.useColorGroups;
+        }
 
         renderGroups();
         showScreen("groups");
@@ -1335,6 +1394,43 @@
       container.textContent = message;
     }
 
+    function getGroupVisual(index, useColorGroups) {
+      if (!useColorGroups) {
+        return {
+          name: `Group ${index + 1}`,
+          colorName: null,
+          color: "var(--optum-warm-gray)",
+          border: "var(--optum-horizon)"
+        };
+      }
+
+      const paletteEntry = GROUP_COLOR_PALETTE[index] || GROUP_COLOR_PALETTE[index % GROUP_COLOR_PALETTE.length];
+      const repeat = index >= GROUP_COLOR_PALETTE.length
+        ? ` ${Math.floor(index / GROUP_COLOR_PALETTE.length) + 1}`
+        : "";
+
+      return {
+        name: `Group ${paletteEntry.name}${repeat}`,
+        colorName: `${paletteEntry.name}${repeat}`,
+        color: paletteEntry.color,
+        border: paletteEntry.border
+      };
+    }
+
+    function applyGroupVisual(element, group) {
+      if (!element || !group) return;
+      if (group.color) {
+        element.style.setProperty("--group-color", group.color);
+      } else {
+        element.style.removeProperty("--group-color");
+      }
+      if (group.border) {
+        element.style.setProperty("--group-border", group.border);
+      } else {
+        element.style.removeProperty("--group-border");
+      }
+    }
+
     function updateSongStatus(message, isError, variant) {
       const el = document.getElementById("song-status");
       el.textContent = message;
@@ -1405,10 +1501,12 @@
       }
 
       const groupCountInput = document.getElementById("group-count");
+      const colorGroupsInput = document.getElementById("use-color-groups");
       const minsInput = document.getElementById("timer-mins");
       const secsInput = document.getElementById("timer-secs");
 
       const groupCount = Math.max(1, Math.min(16, parseInt(groupCountInput.value || "1", 10)));
+      const useColorGroups = colorGroupsInput ? colorGroupsInput.checked : true;
       let mins = parseInt(minsInput.value || "0", 10);
       let secs = parseInt(secsInput.value || "0", 10);
       mins = isNaN(mins) ? 0 : Math.max(0, Math.min(59, mins));
@@ -1427,15 +1525,20 @@
       gameState.usedGlobal.medium.clear();
       gameState.usedGlobal.hard.clear();
       gameState.started = true;
+      gameState.useColorGroups = useColorGroups;
 
       // Allocate songs per group: 20 per difficulty (if available)
       const perGroupPerDifficulty = 20;
 
       // Build groups
       for (let i = 0; i < groupCount; i++) {
+        const groupVisual = getGroupVisual(i, useColorGroups);
         gameState.groups.push({
           id: i + 1,
-          name: `Group ${i + 1}`,
+          name: groupVisual.name,
+          colorName: groupVisual.colorName,
+          color: groupVisual.color,
+          border: groupVisual.border,
           score: 0,
           hasPlayed: false,
           status: "Not played",
@@ -1510,6 +1613,7 @@
         btn.type = "button";
         btn.className = "group-btn";
         btn.disabled = false;
+        applyGroupVisual(btn, group);
 
         const main = document.createElement("div");
         main.className = "group-btn-main";
@@ -1517,6 +1621,7 @@
         const label = document.createElement("div");
         label.className = "group-label";
         label.textContent = group.name;
+        applyGroupVisual(label, group);
 
         const score = document.createElement("div");
         score.className = "group-score";
@@ -1565,7 +1670,9 @@
       }
 
       // Reset display
-      document.getElementById("play-group-name").textContent = group.name;
+      const playGroupName = document.getElementById("play-group-name");
+      playGroupName.textContent = group.name;
+      applyGroupVisual(playGroupName, group);
       document.getElementById("play-score-chip").textContent = `Score: ${group.score}`;
 
       if (!group.currentSongTitle) {
@@ -1890,6 +1997,8 @@ function handleResult(isSuccess) {
       gameState.groups.forEach(group => {
         const wrapper = document.createElement("label");
         wrapper.className = "checkbox-item";
+        applyGroupVisual(wrapper, group);
+        wrapper.style.borderColor = group.border || "var(--optum-horizon)";
 
         const cb = document.createElement("input");
         cb.type = "checkbox";
@@ -1901,6 +2010,8 @@ function handleResult(isSuccess) {
 
         const line1 = document.createElement("span");
         line1.textContent = group.name;
+        line1.style.fontWeight = "800";
+        line1.style.color = group.color || "var(--optum-warm-gray)";
 
         const line2 = document.createElement("span");
         line2.style.fontSize = "0.8rem";
