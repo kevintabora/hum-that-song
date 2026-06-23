@@ -203,7 +203,7 @@
 
     .play-controls {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: stretch;
     }
 
@@ -360,6 +360,15 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .song-display.transition-success {
+      animation: songSuccessTransition 520ms ease both;
+    }
+
+    .song-display.transition-pass {
+      animation: songPassTransition 520ms ease both;
     }
 
     .song-difficulty {
@@ -449,6 +458,13 @@
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .results-list.is-updating {
+      opacity: 0.55;
+      pointer-events: none;
+      transform: translateY(4px);
     }
 
     .result-row {
@@ -459,6 +475,7 @@
       border-radius: 8px;
       background-color: #FFFFFF;
       border: 1px solid var(--optum-horizon);
+      animation: resultSettle 220ms ease both;
     }
 
     .result-rank {
@@ -497,6 +514,17 @@
       border-radius: 8px;
       border: 1px solid var(--optum-horizon);
       background-color: var(--optum-warm-white);
+      animation: resultSettle 180ms ease both;
+    }
+
+    .result-song-item.successful {
+      background-color: #ECF8EF;
+      border-color: #B7E3C3;
+    }
+
+    .result-song-item.missed {
+      background-color: #FCEDEC;
+      border-color: #F2C4C0;
     }
 
     .result-song-title {
@@ -512,17 +540,91 @@
       padding: 0;
       border-radius: 50%;
       font-size: 1rem;
-      line-height: 1;
+      line-height: 0;
+      background-color: #FFFFFF;
+      border: 1px solid var(--optum-horizon);
+      color: var(--optum-warm-gray);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-song-action svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
     }
 
     .result-song-action.remove {
-      background-color: #FCE1DC;
-      color: var(--muted-red);
+      background-color: #FFFFFF;
+      color: var(--optum-warm-gray);
     }
 
     .result-song-action.add {
-      background-color: #DFF6DD;
-      color: var(--success-green);
+      background-color: #FFFFFF;
+      color: var(--optum-warm-gray);
+    }
+
+    @keyframes songSuccessTransition {
+      0% {
+        background-color: var(--optum-warm-white);
+        border-color: var(--optum-horizon);
+        transform: translateX(0);
+      }
+      38% {
+        background-color: #DFF6DD;
+        border-color: #79C98C;
+        transform: translateX(8px);
+      }
+      100% {
+        background-color: var(--optum-warm-white);
+        border-color: var(--optum-horizon);
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes songPassTransition {
+      0% {
+        background-color: var(--optum-warm-white);
+        border-color: var(--optum-horizon);
+        transform: translateX(0);
+      }
+      38% {
+        background-color: #FCEDEC;
+        border-color: #D98F89;
+        transform: translateX(-8px);
+      }
+      100% {
+        background-color: var(--optum-warm-white);
+        border-color: var(--optum-horizon);
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes resultSettle {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .results-list,
+      .result-row,
+      .result-song-item,
+      .song-display.transition-success,
+      .song-display.transition-pass {
+        animation: none;
+        transition: none;
+      }
     }
 
     .checkbox-list {
@@ -641,14 +743,6 @@
         padding-top: 0;
       }
 
-      .play-controls {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      #start-song-btn {
-        grid-column: 1 / -1;
-      }
-
       .play-action-dock {
         margin-left: -0.75rem;
         margin-right: -0.75rem;
@@ -754,11 +848,9 @@
         </div>
 
         <div class="btn-row play-controls play-action-dock">
+          <button id="success-btn" class="success" type="button" disabled>Success</button>
           <button id="start-song-btn" class="primary" type="button">▶ Start</button>
-          <div class="play-right-buttons">
-            <button id="success-btn" class="success" type="button" disabled>Success</button>
-            <button id="pass-btn" class="pass" type="button" disabled>Pass</button>
-          </div>
+          <button id="pass-btn" class="pass" type="button" disabled>Pass</button>
         </div>
 
         <div class="btn-row stacked-actions">
@@ -910,7 +1002,7 @@
         "You'll Be Safe Here by Rivermaya",
         "Rainbow by South Border",
         "Forevermore by Side A",
-        "Kahit Maputi Na Ang Buhok Ko by Rey Valera",
+        "Kahit Maputi Na Ang Buhok Ko by Sharon Cuneta",
         "Tuwing Umuulan at Kapiling Ka by Basil Valdez",
         "Sana Maulit Muli by Gary Valenciano",
         "Christmas in Our Hearts by Jose Mari Chan",
@@ -940,7 +1032,7 @@
         "Sundo by Imago",
         "Oo by Up Dharma Down",
         "Gayuma by Abra ft. Thyro and Jeriko Aguilar",
-        "Hayaan Mo Sila by Ex Battalion",
+        "Hayaan Mo Sila by Ex Battalion and O.C. Dawgs",
         "Gento by SB19"
       ],
       "medium": [
@@ -999,7 +1091,7 @@
         "Gitara by Parokya ni Edgar",
         "Your Universe by Rico Blanco",
         "Antukin by Rico Blanco",
-        "Ikaw Lamang by Silent Sanctuary",
+        "Rebound by Silent Sanctuary",
         "Kundiman by Silent Sanctuary",
         "Pasubali by Sponge Cola",
         "Martyr Nyebera by Kamikazee",
@@ -1029,7 +1121,7 @@
         "This Guy's In Love With You Pare by Parokya ni Edgar",
         "Para Sa'Yo by Parokya ni Edgar",
         "Wag Mo Na Sana by Parokya ni Edgar",
-        "Pusong Bato by Jovit Baldivino",
+        "Pusong Bato by Aimee Torres",
         "Stupid Love by Salbakuta",
         "Chinelas by Yano",
         "Halaga by Parokya ni Edgar",
@@ -1587,6 +1679,32 @@
       return elapsed;
     }
 
+    function setPlayResultButtonsDisabled(disabled) {
+      document.getElementById("success-btn").disabled = disabled;
+      document.getElementById("pass-btn").disabled = disabled;
+    }
+
+    function transitionToNextSong(isSuccess, nextDifficulty) {
+      const songDisplay = document.getElementById("song-display");
+      const transitionClass = isSuccess ? "transition-success" : "transition-pass";
+
+      setPlayResultButtonsDisabled(true);
+      songDisplay.classList.remove("transition-success", "transition-pass");
+      void songDisplay.offsetWidth;
+      songDisplay.classList.add(transitionClass);
+
+      window.setTimeout(() => {
+        drawSong(nextDifficulty);
+      }, 230);
+
+      window.setTimeout(() => {
+        songDisplay.classList.remove(transitionClass);
+        const group = gameState.groups.find(g => g.id === gameState.currentGroupId);
+        const canScore = !!group && !!group.currentSongTitle && !!gameState.timer.intervalId;
+        setPlayResultButtonsDisabled(!canScore);
+      }, 540);
+    }
+
     function handleStartSong() {
   const group = gameState.groups.find(g => g.id === gameState.currentGroupId);
   if (!group) return;
@@ -1708,7 +1826,7 @@ function handleResult(isSuccess) {
       renderGroups();
 
       const nextDifficulty = getNextDifficulty(group.currentDifficulty, isSuccess, group);
-      drawSong(nextDifficulty);
+      transitionToNextSong(isSuccess, nextDifficulty);
       saveState();
     }
 
@@ -1930,6 +2048,31 @@ function handleResult(isSuccess) {
       return ` - ${mins}:${secs.toString().padStart(2, "0")}`;
     }
 
+    function disableResultActions(disabled) {
+      document.querySelectorAll(".result-song-action").forEach((button) => {
+        button.disabled = disabled;
+      });
+    }
+
+    function animateResultChange(updateFn) {
+      const resultsList = document.getElementById("results-list");
+      disableResultActions(true);
+      resultsList.classList.add("is-updating");
+
+      window.setTimeout(() => {
+        updateFn();
+        renderGroups();
+        renderResults();
+        saveState();
+
+        window.setTimeout(() => {
+          const refreshedList = document.getElementById("results-list");
+          refreshedList.classList.remove("is-updating");
+          disableResultActions(false);
+        }, 220);
+      }, 140);
+    }
+
     function moveResultSong(groupId, fromKey, toKey, eventIndex) {
       const group = gameState.groups.find(g => g.id === groupId);
       if (!group) return;
@@ -1938,17 +2081,17 @@ function handleResult(isSuccess) {
       const toLegacyKey = toKey === "correctSongEvents" ? "correctSongs" : "missedSongs";
       const fromEvents = normalizeSongEvents(group, fromKey, fromLegacyKey);
       const toEvents = normalizeSongEvents(group, toKey, toLegacyKey);
-      const moved = fromEvents.splice(eventIndex, 1)[0];
-      if (!moved) return;
 
-      toEvents.push(moved);
-      syncGroupScoreFromEvents(group);
-      renderGroups();
-      renderResults();
-      saveState();
+      animateResultChange(() => {
+        const moved = fromEvents.splice(eventIndex, 1)[0];
+        if (!moved) return;
+
+        toEvents.push(moved);
+        syncGroupScoreFromEvents(group);
+      });
     }
 
-    function createResultSongSection(group, title, events, actionLabel, actionClass, onAction) {
+    function createResultSongSection(group, title, events, statusClass, actionLabel, actionClass, onAction) {
       const section = document.createElement("div");
       section.className = "result-song-section";
 
@@ -1969,7 +2112,7 @@ function handleResult(isSuccess) {
       list.className = "result-song-list";
       events.forEach((ev, index) => {
         const item = document.createElement("li");
-        item.className = "result-song-item";
+        item.className = `result-song-item ${statusClass}`;
 
         const songTitle = document.createElement("span");
         songTitle.className = "result-song-title";
@@ -1980,7 +2123,7 @@ function handleResult(isSuccess) {
         action.className = `result-song-action ${actionClass}`;
         action.setAttribute("aria-label", `${actionLabel} ${ev.title} for ${group.name}`);
         action.title = actionLabel;
-        action.textContent = actionClass === "remove" ? "x" : "+";
+        action.appendChild(createResultActionIcon(actionClass));
         action.addEventListener("click", () => onAction(index));
 
         item.appendChild(songTitle);
@@ -1989,6 +2132,36 @@ function handleResult(isSuccess) {
       });
       section.appendChild(list);
       return section;
+    }
+
+    function createResultActionIcon(actionClass) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+
+      const paths = actionClass === "remove"
+        ? [
+          ["M6 6", "M18 18"],
+          ["M18 6", "M6 18"]
+        ]
+        : [
+          ["M12 5", "M12 19"],
+          ["M5 12", "M19 12"]
+        ];
+
+      paths.forEach(([start, end]) => {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        const [x1, y1] = start.slice(1).split(" ").map(Number);
+        const [x2, y2] = end.slice(1).split(" ").map(Number);
+        line.setAttribute("x1", String(x1));
+        line.setAttribute("y1", String(y1));
+        line.setAttribute("x2", String(x2));
+        line.setAttribute("y2", String(y2));
+        svg.appendChild(line);
+      });
+
+      return svg;
     }
 
     function renderResults() {
@@ -2062,6 +2235,7 @@ function handleResult(isSuccess) {
           group,
           "Successful songs",
           correctEvents,
+          "successful",
           "Remove from successful songs",
           "remove",
           (eventIndex) => moveResultSong(group.id, "correctSongEvents", "missedSongEvents", eventIndex)
@@ -2070,6 +2244,7 @@ function handleResult(isSuccess) {
           group,
           "Missed songs",
           missedEvents,
+          "missed",
           "Add to successful songs",
           "add",
           (eventIndex) => moveResultSong(group.id, "missedSongEvents", "correctSongEvents", eventIndex)
